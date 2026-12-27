@@ -221,23 +221,7 @@ textarea {
     width: min(var(--max), calc(100% - 32px));
   }
 
-  .site-header {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    gap: 8px;
-    min-height: 0;
-    padding: 10px 0;
-  }
-
-  .brand {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
   .site-header nav {
-    grid-column: 1 / -1;
     gap: 0;
     border-top: 1px solid var(--line);
     padding-top: 8px;
@@ -246,19 +230,6 @@ textarea {
   .site-header nav a {
     min-height: 44px;
     padding: 10px 0;
-  }
-
-  #theme-toggle {
-    width: 40px;
-    min-height: 38px;
-    padding: 0;
-    overflow: hidden;
-    border-radius: 50%;
-    background:
-      radial-gradient(circle, var(--ink) 0 6px, transparent 6.5px) center / 18px 18px no-repeat,
-      var(--surface);
-    color: transparent;
-    white-space: nowrap;
   }
 
   .hero {
@@ -943,5 +914,59 @@ button {
 @media (max-width: 860px) {
   #tool.grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Mobile header: a two-row grid so the brand, menu and theme buttons share one
+   row and the nav sits below. Declared last so it wins over the desktop header
+   rules above. */
+@media (max-width: 880px) {
+  .site-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "brand menu theme"
+      "nav nav nav";
+    align-items: center;
+    gap: 8px;
+    min-height: 0;
+    padding: 10px 0;
+  }
+  .brand {
+    grid-area: brand;
+    min-width: 0;
+    margin-right: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .nav-toggle {
+    grid-area: menu;
+  }
+  #theme-toggle {
+    grid-area: theme;
+    width: auto;
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .site-header nav {
+    grid-area: nav;
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 420px) {
+  .brand {
+    font-size: 1.05rem;
+  }
+  #theme-toggle {
+    padding: 0 var(--space-2);
+    font-size: 0.78rem;
+  }
+  .nav-toggle {
+    padding: 0 var(--space-3);
   }
 }
