@@ -47,10 +47,13 @@ try {
   const facts = () => evaluate('Object.fromEntries(new FormData(document.querySelector("form")))');
   const preview = () => evaluate('document.querySelector("#output").textContent');
   async function getDownload(selector) {
-    const before = new Set(await readdir(downloads)); await click(selector);
+    // Chrome may overwrite identical suggested names. Isolate each download.
+    const dir = await mkdtemp(path.join(downloads, 'download-'));
+    await send('Browser.setDownloadBehavior', { behavior:'allow', downloadPath:dir });
+    await click(selector);
     const extension = selector.includes('Markdown') ? '.md' : '.txt';
-    const file = await waitFor(async () => (await readdir(downloads)).find(f => !before.has(f) && !f.startsWith('.') && f.endsWith(extension)), 'completed ' + extension + ' download');
-    return { name:file, content:await readFile(path.join(downloads,file),'utf8') };
+    const file = await waitFor(async () => (await readdir(dir)).find(f => !f.startsWith('.') && f.endsWith(extension)), 'completed ' + selector + ' download');
+    return { name:file, content:await readFile(path.join(dir,file),'utf8') };
   }
   await input('#trader','Regression Shop'); await input('#item','unique blue kettle');
   await run(`document.querySelector('input[name="bundleTemplate"][value="refund-request"]').click()`);
