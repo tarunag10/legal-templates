@@ -326,11 +326,18 @@ function selectFavouriteTemplates() {
 
 function toggleFavourite() {
   const data = values();
+  if (!data.template) {
+    status.textContent = 'Choose a template before saving a favourite.';
+    return;
+  }
   const favourites = getFavourites();
   const next = favourites.includes(data.template)
     ? favourites.filter((id) => id !== data.template)
     : [...favourites, data.template];
-  setFavourites(next);
+  if (!setFavourites(next)) {
+    status.textContent = 'Favourites could not be saved in this browser (storage is unavailable).';
+    return;
+  }
   populateTemplates(data.template);
   update();
   status.textContent = next.includes(data.template) ? 'Template saved as a local favourite.' : 'Template removed from local favourites.';
