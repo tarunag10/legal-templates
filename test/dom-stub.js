@@ -51,7 +51,12 @@ export function makeElement(tag = 'div') {
         for (const child of node.children ?? []) visit(child);
       };
       for (const child of element.children) visit(child);
-      return found;
+      // A static, iterable NodeList-like snapshot, intentionally without Array methods.
+      return Object.assign(Object.create({
+        item(index) { return this[index] ?? null; },
+        forEach(callback, thisArg) { Array.prototype.forEach.call(this, callback, thisArg); },
+        [Symbol.iterator]: Array.prototype[Symbol.iterator],
+      }), found, { length: found.length });
     },
     select() {
       element.selected = true;

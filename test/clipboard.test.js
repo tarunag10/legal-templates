@@ -63,3 +63,12 @@ test('the temporary copy textarea is removed from the page afterwards', async ()
   assert.equal(area.removed, true);
   assert.equal(area.className, 'sr-only clipboard-fallback');
 });
+
+
+test('copy reports failure when neither clipboard API nor execCommand exists', async () => {
+  const dom = installDom({ formValues: { template: 'refund-request' } });
+  await loadApp('clipboard-no-exec-command');
+  delete globalThis.document.execCommand;
+  await dom.query('#copyTemplate').dispatch('click');
+  assert.match(dom.query('#status').textContent, /Copy failed/);
+});
