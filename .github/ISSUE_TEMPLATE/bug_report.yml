@@ -1,0 +1,57 @@
+name: Bug report
+description: Something in the template generator is broken or the wording is wrong.
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        Thanks for helping. Please do not paste real case details, account
+        numbers, addresses or medical information into this issue — use
+        placeholders like `Example Shop`.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, and what went wrong?
+      placeholder: I chose "Council escalation", cleared the property field, and the letter said "Dear ,".
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+      placeholder: The letter should fall back to neutral wording instead of leaving a gap.
+    validations:
+      required: true
+  - type: input
+    id: template
+    attributes:
+      label: Which template or page area?
+      placeholder: refund-request / Bundle pack / Catalogue / Contribute
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open index.html
+        2. Pick "Rail delay compensation"
+        3. Enter the date as 2026-06-01
+        4. Click "Download .txt"
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Where did you see this?
+      options:
+        - Deployed Vercel site
+        - Opened index.html locally
+        - Tests (npm test)
+        - Build/static checks (npm run build)
+        - Not sure
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Browser, version, screenshots, or a suggested source for the correct wording.

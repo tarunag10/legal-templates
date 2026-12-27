@@ -47,6 +47,7 @@ const bundleOptions = document.querySelector('#bundle-options');
 const catalogueCards = document.querySelector('#catalogue-cards');
 const currentGuidanceMount = document.querySelector('#current-guidance');
 const favouritesKey = 'open-access-uk:legal-templates:favourites';
+const bundleSelection = new Set();
 
 function getFavourites() {
   try {
@@ -117,6 +118,19 @@ function renderCatalogue(templates, favourites = []) {
 }
 
 function renderBundleOptions(templates, favourites = []) {
+  // Re-rendering after a filter or favourites change must not silently uncheck
+  // pack templates: carry over the boxes the user has already ticked.
+  const visible = new Set(templates.map((template) => template.id));
+  const previous = bundleOptions.querySelectorAll('input[name="bundleTemplate"]');
+  const selected = previous.length
+    ? new Set(
+        previous
+          .filter((input) => input.checked)
+          .map((input) => input.value)
+          .filter((id) => visible.has(id))
+      )
+    : new Set(favourites);
+
   bundleOptions.replaceChildren(
     ...templates.map((template) => {
       const label = document.createElement('label');
@@ -125,7 +139,7 @@ function renderBundleOptions(templates, favourites = []) {
       input.type = 'checkbox';
       input.name = 'bundleTemplate';
       input.value = template.id;
-      input.checked = favourites.includes(template.id);
+      input.checked = selected.has(template.id);
       label.append(input, document.createTextNode(` ${template.title}`));
       return label;
     })
@@ -298,6 +312,8 @@ function downloadBundle(format = 'markdown') {
 
 function selectFavouriteTemplates() {
   const favourites = getFavourites();
+  bundleSelection.clear();
+  for (const id of favourites) bundleSelection.add(id);
   const boxes = bundleOptions.querySelectorAll('input[name="bundleTemplate"]');
   for (const box of boxes) {
     box.checked = favourites.includes(box.value);

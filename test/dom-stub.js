@@ -39,8 +39,19 @@ export function makeElement(tag = 'div') {
       return element.attributes.get(key) ?? null;
     },
     classList: { toggle() {} },
-    querySelectorAll() {
-      return [];
+    querySelectorAll(selector) {
+      // Minimal support for the two selectors the bundle code uses.
+      const wantsName = /\[name="([^"]+)"\]/.exec(selector)?.[1];
+      const checkedOnly = selector.includes(':checked');
+      const found = [];
+      const visit = (node) => {
+        if (node.tagName === 'INPUT' && wantsName && node.name === wantsName) {
+          if (!checkedOnly || node.checked) found.push(node);
+        }
+        for (const child of node.children ?? []) visit(child);
+      };
+      for (const child of element.children) visit(child);
+      return found;
     },
     select() {
       element.selected = true;

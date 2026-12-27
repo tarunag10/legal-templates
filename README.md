@@ -4,7 +4,13 @@ Plain-English legal and civic letter templates for common UK problems. The start
 
 ## Demo
 
-Open `index.html` in a browser. This repository is intentionally no-backend and keeps user data local to the browser. Template text is rendered by local JavaScript only; there is no tracking, account, API call, database, or form submission.
+Serve the folder and open `index.html` (ES modules do not load from `file://`):
+
+```sh
+python3 -m http.server 8000   # http://localhost:8000/
+```
+
+This repository is intentionally no-backend and keeps user data local to the browser. Template text is rendered by local JavaScript only; there is no tracking, account, API call, database, or form submission.
 
 ## Catalogue
 
@@ -22,6 +28,29 @@ The browser UI includes category filtering, text search across template metadata
 ## Source checks
 
 Starter wording is informed by public guidance from GOV.UK, the Information Commissioner's Office, National Rail, the Office of Rail and Road, the UK Civil Aviation Authority, the Financial Ombudsman Service, and Shelter England. Contributors should prefer official or specialist public-interest sources, and should record any deadline or territory limits in the template safety note.
+
+## Checks
+
+```sh
+npm test        # unit + DOM-stub tests (node --test)
+npm run build   # bundle verification and static checks
+npm run eval    # deterministic content-invariant evals (offline)
+npm run check   # all of the above
+```
+
+The evals in `evals/` assert the catalogue's invariants without network or LLM
+calls: required statutory wording per template, the presence of a safety note
+and the shared "not legal advice" notice, official https sources, safe export
+filenames, and date-formatting cases.
+
+## Security and privacy
+
+- No backend, no analytics, no third-party requests. `vercel.json` sets
+  `Content-Security-Policy: default-src 'self'; connect-src 'none'` plus
+  `X-Frame-Options`, `HSTS` and `Permissions-Policy`.
+- Template text and user facts are injected with `textContent` only; the static
+  check fails the build if `innerHTML` or an inline event handler appears.
+- Vulnerability reports: see [SECURITY.md](SECURITY.md).
 
 ## Open-source basics
 

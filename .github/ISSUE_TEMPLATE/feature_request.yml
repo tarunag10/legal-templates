@@ -1,0 +1,48 @@
+name: Feature request
+description: Suggest a new template, a wording improvement or a usability change.
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        This project is strictly no-backend and keeps all user data in the
+        browser. Please keep suggestions compatible with that.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of change is this?
+      options:
+        - New template
+        - Wording or source correction on an existing template
+        - Accessibility improvement
+        - Usability or export improvement
+        - Docs / contributor experience
+      default: 0
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does it solve?
+      description: Describe the real situation a person is in when they need this.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      placeholder: Add a "parking ticket appeal" template with a safety note about appeal deadlines.
+    validations:
+      required: true
+  - type: input
+    id: sources
+    attributes:
+      label: Official or specialist sources
+      description: Link to GOV.UK, the ICO, an ombudsman or a recognised advice charity for any deadline, form or statutory reference.
+      placeholder: https://www.gov.uk/...
+  - type: textarea
+    id: safety
+    attributes:
+      label: Deadline, territory, or eligibility limits
+      description: What should the safety note say? Housing, consumer and data rules differ across the UK.
