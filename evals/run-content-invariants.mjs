@@ -105,6 +105,20 @@ check('guidance sources use https and known official hosts', () => {
   }
 });
 
+check('every declared template field appears in its rendered letter', () => {
+  const facts = {
+    trader: 'TRADERX', organisation: 'ORGX', property: 'PROPX', item: 'ITEMX',
+    date: '1 June 2026', amount: 'AMOUNTX', outcome: 'OUTCOMEX',
+    evidence: 'EVIDX', name: 'NAMEX'
+  };
+  for (const [id, template] of Object.entries(templateCatalogue)) {
+    const text = renderTemplate(id, facts);
+    for (const field of template.fields) {
+      assert.ok(text.includes(facts[field]), `${id} declares "${field}" but never uses it`);
+    }
+  }
+});
+
 check('date formatting matches the recorded cases', () => {
   for (const { input, expected } of spec.dateCases) {
     assert.equal(formatDateOrPeriod(input), expected, `bad formatting for ${input}`);
