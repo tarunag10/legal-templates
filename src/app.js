@@ -1,16 +1,14 @@
 // Legal Templates UK — browser-only template generator.
 // All state stays in localStorage; nothing is sent to a server.
-import { initTheme, THEME_STORAGE_KEY } from './theme.js';
+import { initTheme } from './theme.js';
 import {
   COLLECTIONS_KEY,
   addToCollection,
-  removeFromCollection,
   serializeCollections,
   parseCollections
 } from './collections.js';
 import {
   currentGuidance,
-  templateCatalogue,
   getTemplate,
   renderTemplate,
   filterTemplates,
@@ -47,7 +45,6 @@ const bundleOptions = document.querySelector('#bundle-options');
 const catalogueCards = document.querySelector('#catalogue-cards');
 const currentGuidanceMount = document.querySelector('#current-guidance');
 const favouritesKey = 'open-access-uk:legal-templates:favourites';
-const bundleSelection = new Set();
 
 function getFavourites() {
   try {
@@ -312,8 +309,6 @@ function downloadBundle(format = 'markdown') {
 
 function selectFavouriteTemplates() {
   const favourites = getFavourites();
-  bundleSelection.clear();
-  for (const id of favourites) bundleSelection.add(id);
   const boxes = bundleOptions.querySelectorAll('input[name="bundleTemplate"]');
   for (const box of boxes) {
     box.checked = favourites.includes(box.value);
@@ -401,7 +396,18 @@ function renderCollections() {
       h3.textContent = name;
       const p = document.createElement('p');
       p.textContent = `${state[name].length} template(s): ${state[name].join(', ')}`;
-      card.append(h3, p);
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'secondary';
+      remove.textContent = 'Remove collection';
+      remove.addEventListener('click', () => {
+        const next = { ...loadCollections() };
+        delete next[name];
+        saveCollections(next);
+        renderCollections();
+        status.textContent = `Removed collection "${name}" from this browser.`;
+      });
+      card.append(h3, p, remove);
       return card;
     })
   );
