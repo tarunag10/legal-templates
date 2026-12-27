@@ -226,8 +226,13 @@ function download(filename, content, mimeType) {
   const link = document.createElement('a');
   link.href = url;
   link.download = filename;
+  link.rel = 'noopener';
+  // Firefox ignores click() on a detached anchor, and revoking the object URL
+  // synchronously can cancel the download, so attach it and revoke afterwards.
+  document.body?.append(link);
   link.click();
-  URL.revokeObjectURL(url);
+  link.remove?.();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function downloadTemplate() {
