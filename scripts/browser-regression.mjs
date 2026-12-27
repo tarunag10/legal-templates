@@ -62,6 +62,10 @@ try {
   const hiddenPack=await getDownload('#downloadBundleText');
   assert.equal(hiddenPack.content,buildTemplateBundle(['refund-request','landlord-repair-notice'],hiddenFacts,{format:'text'}).content);
   await input('#search',''); await input('#category','Travel');
+  const travelId = await evaluate('document.querySelector("#template").value');
+  assert.equal(templateCatalogue[travelId].category, 'Travel');
+  assert.equal(await preview(),renderTemplate(travelId,await facts()));
+  await input('#template','rail-delay-compensation');
   assert.equal(await evaluate('document.querySelector("#template").value'), 'rail-delay-compensation');
   assert.equal(await preview(),renderTemplate('rail-delay-compensation',await facts()));
   await input('#category','All');
