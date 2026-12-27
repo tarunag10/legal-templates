@@ -92,6 +92,11 @@ if (existsSync(scriptPath)) {
   if (/document\.write\s*\(|\.innerHTML\s*=|\.outerHTML\s*=/.test(js)) {
     failures.push('src/app.js writes HTML strings (document.write/innerHTML); textContent only');
   }
+
+  // The tool is no-backend by contract: nothing may send user data anywhere.
+  if (/\bfetch\s*\(|XMLHttpRequest|navigator\.sendBeacon|new\s+WebSocket|EventSource/.test(js)) {
+    failures.push('src/app.js must not call fetch/XHR/beacon/WebSocket; this tool is local-only');
+  }
 }
 
 // The template catalogue must keep its "not legal advice" notice visible in the UI.
