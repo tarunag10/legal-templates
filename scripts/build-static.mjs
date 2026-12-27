@@ -10,12 +10,18 @@ const root = process.cwd();
 const sharedRoot = resolve(root, '..', 'shared');
 
 // Two modes:
-// 1. Bundle mode (local dev with parent repo): shared/ is accessible, bundle everything.
-// 2. Verify mode (Vercel deploy of submodule): shared/ is not accessible, just verify
-//    the committed bundle has no broken shared references.
-const bundleMode = existsSync(sharedRoot);
-if (!bundleMode) {
+// 1. Bundle mode (local dev with parent repo): shared/ is accessible AND the
+//    entry actually imports from it; bundle everything.
+// 2. Verify mode (Vercel deploy of submodule, or standalone clone): just verify
+//    the committed app has no broken shared references.
+const entryPath = resolve(root, 'src', 'app.js');
+const entryImportsShared =
+  existsSync(entryPath) && /from\s+['"](?:\.\.\/)+shared\//.test(readFileSync(entryPath, 'utf8'));
+const bundleMode = existsSync(sharedRoot) && entryImportsShared;
+if (!existsSync(sharedRoot)) {
   console.log('shared/ not accessible - running in verify-only mode');
+} else if (!entryImportsShared) {
+  console.log('src/app.js has no shared/ imports - running in verify-only mode');
 }
 
 function readShared(relativePath) {
