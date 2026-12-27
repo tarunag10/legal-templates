@@ -36,6 +36,7 @@ npm test        # unit + DOM-stub tests (node --test)
 npm run build   # bundle verification and static checks
 npm run eval    # deterministic content-invariant evals (offline)
 npm run check   # all of the above
+npm run test:browser  # real Chromium regression suite (Node 22+ and Chromium required)
 ```
 
 The evals in `evals/` assert the catalogue's invariants without network or LLM
@@ -62,3 +63,5 @@ filenames, and date-formatting cases.
 ## Safety note
 
 This project provides information and drafting support, not legal advice. Users should check deadlines, local rules, complaint routes, appeal windows, limitation periods, and professional advice where needed. Avoid putting full account numbers, medical records, or other unnecessary sensitive detail in shared examples.
+
+Browser tests use a local-only HTTP server and a temporary Chromium profile. Set `CHROME` to the browser executable if it is not named `chromium`. The tests exercise downloads and do not publish the site. Pack selections remain included when filters hide them, and the selection count reports the total.

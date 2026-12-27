@@ -44,9 +44,11 @@ const favouriteButton = document.querySelector('#favouriteTemplate');
 const selectFavouritesButton = document.querySelector('#selectFavourites');
 const showFavourites = document.querySelector('#showFavourites');
 const bundleOptions = document.querySelector('#bundle-options');
+const bundleSelectionCount = document.querySelector('#bundle-selection-count');
 const catalogueCards = document.querySelector('#catalogue-cards');
 const currentGuidanceMount = document.querySelector('#current-guidance');
 const favouritesKey = 'open-access-uk:legal-templates:favourites';
+let selectedBundle = null;
 
 function getFavourites() {
   try {
@@ -118,19 +120,12 @@ function renderCatalogue(templates, favourites = []) {
 }
 
 function renderBundleOptions(templates, favourites = []) {
-  // Re-rendering after a filter or favourites change must not silently uncheck
-  // pack templates: carry over the boxes the user has already ticked.
-  const visible = new Set(templates.map((template) => template.id));
-  const previous = bundleOptions.querySelectorAll('input[name="bundleTemplate"]');
-  const selected = previous.length
-    ? new Set(
-        previous
-          .filter((input) => input.checked)
-          .map((input) => input.value)
-          .filter((id) => visible.has(id))
-      )
-    : new Set(favourites);
+  // Keep selections even while their checkboxes are hidden by a filter.
+  if (selectedBundle === null) selectedBundle = new Set(favourites);
+  else syncBundleSelection();
+  const selected = selectedBundle;
 
+  bundleSelectionCount.textContent = `${selected.size} templates selected for the pack, including selections hidden by filters.`;
   bundleOptions.replaceChildren(
     ...templates.map((template) => {
       const label = document.createElement('label');
@@ -199,7 +194,7 @@ async function copyText(text, okMessage, failMessage) {
     area.className = 'sr-only clipboard-fallback';
     document.body?.append(area);
     area.select?.();
-    const ok = document.execCommand?.('copy') !== false;
+    const ok = typeof document.execCommand === 'function' && document.execCommand('copy') !== false;
     area.remove?.();
     if (ok) {
       status.textContent = okMessage;
@@ -242,7 +237,7 @@ function downloadTemplate() {
     return;
   }
   const metadata = buildTemplateExportMetadata(data.template, data);
-  download(metadata.filename, output.textContent, metadata.mimeType);
+  download(metadata.filename, renderTemplate(data.template, data), metadata.mimeType);
   status.textContent = `Downloaded ${metadata.filename}. Nothing was sent to a server.`;
 }
 
@@ -258,9 +253,17 @@ function downloadMarkdown() {
   status.textContent = `Downloaded ${filename}. Nothing was sent to a server.`;
 }
 
+function syncBundleSelection() {
+  for (const input of bundleOptions.querySelectorAll('input[name="bundleTemplate"]')) {
+    if (input.checked) selectedBundle.add(input.value);
+    else selectedBundle.delete(input.value);
+  }
+  bundleSelectionCount.textContent = `${selectedBundle.size} templates selected for the pack, including selections hidden by filters.`;
+}
+
 function selectedBundleIds() {
-  return [...bundleOptions.querySelectorAll('input[name="bundleTemplate"]:checked')]
-    .map((input) => input.value);
+  syncBundleSelection();
+  return Object.keys(templateCatalogue).filter((id) => selectedBundle.has(id));
 }
 
 function buildBundle(format = 'markdown') {
@@ -317,10 +320,12 @@ function downloadBundle(format = 'markdown') {
 
 function selectFavouriteTemplates() {
   const favourites = getFavourites();
+  selectedBundle = new Set(favourites);
   const boxes = bundleOptions.querySelectorAll('input[name="bundleTemplate"]');
   for (const box of boxes) {
     box.checked = favourites.includes(box.value);
   }
+  syncBundleSelection();
   status.textContent = favourites.length > 0 ? 'Selected local favourites for the pack.' : 'No local favourites saved yet.';
 }
 
@@ -347,6 +352,7 @@ populateCategories();
 populateTemplates('refund-request');
 templateSelect.value = 'refund-request';
 form.addEventListener('input', (event) => {
+  if (event.target.name === 'bundleTemplate') syncBundleSelection();
   if (event.target === categorySelect || event.target === searchInput) {
     populateTemplates();
   }

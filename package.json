@@ -12,6 +12,7 @@
     "test": "node --test",
     "build": "node scripts/build-static.mjs && node scripts/check-static.mjs",
     "eval": "node evals/run-content-invariants.mjs",
-    "check": "npm test && npm run build && npm run eval"
+    "check": "npm test && npm run build && npm run eval",
+    "test:browser": "node scripts/browser-regression.mjs"
   }
 }
