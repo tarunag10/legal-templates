@@ -20,8 +20,6 @@ for (const [id, count] of idCounts) {
 }
 const idSet = new Set(ids);
 
-// The CSP in vercel.json forbids inline scripts/styles and inline event handlers,
-// so the page must not rely on any of them.
 // Every form control must have a programmatic label (a <label for> or a wrapping label).
 const controls = [...html.matchAll(/<(?:input|select|textarea)\b[^>]*\bid="([^"]+)"[^>]*>/g)].map((m) => m[1]);
 for (const controlId of controls) {
@@ -45,6 +43,13 @@ for (const attr of [...html.matchAll(/\baria-(?:describedby|labelledby|controls)
 // In-page anchors must resolve to an element that exists.
 for (const anchor of [...html.matchAll(/href="#([^"]+)"/g)]) {
   if (anchor[1] && !idSet.has(anchor[1])) failures.push(`Anchor href="#${anchor[1]}" has no matching id`);
+}
+
+// A name on a plain <div> is ignored by assistive tech unless it carries a role.
+for (const tag of [...html.matchAll(/<div\b[^>]*\baria-label="[^"]+"[^>]*>/g)]) {
+  if (!/\brole=/.test(tag[0])) {
+    failures.push(`aria-label on a plain <div> needs a role: ${tag[0].slice(0, 80)}`);
+  }
 }
 
 if (/\son[a-z]+\s*=\s*["']/i.test(html)) {

@@ -458,6 +458,15 @@ a {
   transform: translateY(0);
 }
 
+/* The skip link targets #tool; make the programmatic focus outline visible. */
+#tool:focus {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+#tool:focus:not(:focus-visible) {
+  outline: none;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

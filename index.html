@@ -64,7 +64,7 @@
           <a class="button secondary" href="https://github.com/tarunag10/legal-templates">View GitHub</a>
         </div>
       </div>
-      <div class="product-panel" aria-label="Legal templates product preview">
+      <div class="product-panel" role="img" aria-label="Legal templates product preview">
         <div class="mini-window">
           <span>Template pack</span>
           <strong>Refund request · SAR · Council escalation</strong>
@@ -89,7 +89,7 @@
       </div>
     </section>
 
-    <section id="tool" class="grid" aria-label="Template generator">
+    <section id="tool" class="grid" tabindex="-1" aria-label="Template generator">
       <form class="panel" aria-describedby="template-summary status">
         <label for="category">Category</label>
         <select id="category" name="category"></select>
@@ -129,7 +129,7 @@
         <label for="name">Your name</label>
         <input id="name" name="name" value="T. Buyer">
 
-        <div class="actions" aria-label="Template actions">
+        <div class="actions" role="group" aria-label="Template actions">
           <button id="copyTemplate" type="button">Copy</button>
           <button id="downloadTemplate" type="button" class="secondary">Download .txt</button>
           <button id="downloadMarkdown" type="button" class="secondary">Download .md</button>
@@ -139,8 +139,8 @@
 
         <fieldset class="bundle-panel">
           <legend>Template pack</legend>
-          <div id="bundle-options" class="checkbox-list" aria-label="Templates to include in pack"></div>
-          <div class="actions" aria-label="Template pack actions">
+          <div id="bundle-options" class="checkbox-list" role="group" aria-label="Templates to include in pack"></div>
+          <div class="actions" role="group" aria-label="Template pack actions">
             <button id="selectFavourites" type="button" class="secondary">Select favourites</button>
             <button id="copyBundle" type="button" class="secondary">Copy pack</button>
             <button id="copyCasePack" type="button" class="secondary">Copy case pack</button>
@@ -153,7 +153,7 @@
             <input id="collectionName" name="collectionName" placeholder="My housing case" />
             <button id="addToCollection" type="button" class="secondary">Add current to collection</button>
           </div>
-          <div id="collections" class="collections" aria-live="polite" aria-label="Saved collections"></div>
+          <div id="collections" class="collections" role="region" aria-live="polite" aria-label="Saved collections"></div>
         </fieldset>
 
         <p id="status" role="status" aria-live="polite"></p>
@@ -178,7 +178,7 @@
 
     <section id="contribute" class="footer-band">
       <h2>Current public guidance</h2>
-      <div id="current-guidance" class="cards" aria-label="Current public guidance sources"></div>
+      <div id="current-guidance" class="cards" role="region" aria-label="Current public guidance sources"></div>
       <h2>Contribute</h2>
       <p>Add templates with official or specialist public-interest sources, plain-English safety notes, tests, and no backend dependency. Avoid example content that includes real account numbers, medical records, or private addresses.</p>
     </section>
