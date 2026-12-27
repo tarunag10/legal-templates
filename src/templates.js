@@ -279,9 +279,50 @@ export function getTemplate(id) {
   return template;
 }
 
+// Values the user cleared leave empty form fields behind; treat blank strings as
+// "not provided" so templates fall back to their neutral defaults instead of
+// rendering gaps such as "Dear ,".
+function cleanFacts(facts = {}) {
+  if (!facts || typeof facts !== 'object') return {};
+  const cleaned = {};
+  for (const [key, value] of Object.entries(facts)) {
+    if (value === null || value === undefined) continue;
+    const text = typeof value === 'string' ? value.trim() : String(value);
+    if (!text) continue;
+    cleaned[key] = text;
+  }
+  if (cleaned.date) cleaned.date = formatDateOrPeriod(cleaned.date);
+  return cleaned;
+}
+
+const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
+];
+
+// The "Date or period" field is free text (a single date, a range, or a month),
+// but people often type an ISO date. Convert a valid `YYYY-MM-DD` into the
+// long-form UK style used throughout the letters; anything else is left as typed.
+export function formatDateOrPeriod(value) {
+  const text = String(value ?? '').trim();
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+  if (!match) return text;
+  const [, year, month, day] = match.map(Number);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return text;
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  ) {
+    return text; // e.g. 2026-02-30 is not a real date, so do not silently rewrite it
+  }
+  return `${day} ${MONTHS[month - 1]} ${year}`;
+}
+
 export function renderTemplate(id, facts = {}) {
   const template = getTemplate(id);
-  return `${template.render(facts)}
+  return `${template.render(cleanFacts(facts))}
 
 ---
 Safety note: ${template.safety} ${sharedSafety}`;
@@ -300,6 +341,9 @@ export function filterTemplates({ category = 'All', query = '' } = {}) {
         template.category,
         template.summary,
         template.safety,
+        // Search the letter wording too, so queries like "section 75" or
+        // "delay repay" find templates whose body mentions the term.
+        renderTemplate(template.id, {}),
         ...(template.fields || [])
       ].join(' ').toLowerCase();
       return queryTerms.every((term) => haystack.includes(term));

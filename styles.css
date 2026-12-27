@@ -221,23 +221,7 @@ textarea {
     width: min(var(--max), calc(100% - 32px));
   }
 
-  .site-header {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    gap: 8px;
-    min-height: 0;
-    padding: 10px 0;
-  }
-
-  .brand {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
   .site-header nav {
-    grid-column: 1 / -1;
     gap: 0;
     border-top: 1px solid var(--line);
     padding-top: 8px;
@@ -246,19 +230,6 @@ textarea {
   .site-header nav a {
     min-height: 44px;
     padding: 10px 0;
-  }
-
-  #theme-toggle {
-    width: 40px;
-    min-height: 38px;
-    padding: 0;
-    overflow: hidden;
-    border-radius: 50%;
-    background:
-      radial-gradient(circle, var(--ink) 0 6px, transparent 6.5px) center / 18px 18px no-repeat,
-      var(--surface);
-    color: transparent;
-    white-space: nowrap;
   }
 
   .hero {
@@ -485,6 +456,15 @@ a {
 }
 .skip-link:focus {
   transform: translateY(0);
+}
+
+/* The skip link targets #tool; make the programmatic focus outline visible. */
+#tool:focus {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+#tool:focus:not(:focus-visible) {
+  outline: none;
 }
 
 .sr-only {
@@ -788,6 +768,9 @@ button {
 
 /* ===== ../shared/claude/print.css ===== */
 /* shared/claude/print.css — clean print/PDF output for document views. */
+@page {
+  margin: 18mm;
+}
 @media print {
   .site-header,
   .site-footer,
@@ -795,7 +778,14 @@ button {
   .theme-toggle,
   .hero-actions,
   .actions,
-  .no-print {
+  .no-print,
+  .hero,
+  .gtm-strip,
+  .use-cases,
+  .skip-link,
+  #tool > form.panel,
+  #catalogue,
+  #contribute {
     display: none !important;
   }
   :root {
@@ -810,12 +800,23 @@ button {
     color: #000000;
     font-size: 12pt;
   }
+  #tool.grid {
+    display: block;
+    padding: 0;
+  }
   .card,
   .panel,
   .preview {
     border: 1px solid #999999;
     box-shadow: none;
     break-inside: avoid;
+  }
+  .preview {
+    border: 0;
+    padding: 0;
+  }
+  .preview a::after {
+    content: '';
   }
   a::after {
     content: ' (' attr(href) ')';
@@ -922,5 +923,59 @@ button {
 @media (max-width: 860px) {
   #tool.grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Mobile header: a two-row grid so the brand, menu and theme buttons share one
+   row and the nav sits below. Declared last so it wins over the desktop header
+   rules above. */
+@media (max-width: 880px) {
+  .site-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "brand menu theme"
+      "nav nav nav";
+    align-items: center;
+    gap: 8px;
+    min-height: 0;
+    padding: 10px 0;
+  }
+  .brand {
+    grid-area: brand;
+    min-width: 0;
+    margin-right: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .nav-toggle {
+    grid-area: menu;
+  }
+  #theme-toggle {
+    grid-area: theme;
+    width: auto;
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .site-header nav {
+    grid-area: nav;
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 420px) {
+  .brand {
+    font-size: 1.05rem;
+  }
+  #theme-toggle {
+    padding: 0 var(--space-2);
+    font-size: 0.78rem;
+  }
+  .nav-toggle {
+    padding: 0 var(--space-3);
   }
 }

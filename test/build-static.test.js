@@ -110,3 +110,17 @@ test('verify-only mode passes for a self-contained bundle', () => {
   const log = runBuild(app);
   assert.match(log, /verified committed bundle/);
 });
+
+test('verify-only mode is used when shared/ exists but the app no longer imports it', () => {
+  // A standalone clone can have a sibling shared/ dir left over from another
+  // tool; bundling then would rewrite tracked files unexpectedly.
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'legal-templates-verify-leftover-'));
+  const app = path.join(temp, 'app');
+  write(path.join(temp, 'shared', 'greet.mjs'), `export const ANSWER = 42;\n`);
+  write(path.join(app, 'src', 'app.js'), `console.log('local only');\n`);
+
+  const log = runBuild(app);
+  assert.match(log, /no shared\/ imports - running in verify-only mode/);
+  const output = fs.readFileSync(path.join(app, 'src', 'app.js'), 'utf8');
+  assert.equal(output, `console.log('local only');\n`);
+});

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://legal-templates-seven.vercel.app/sitemap.xml

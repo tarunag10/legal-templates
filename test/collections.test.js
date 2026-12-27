@@ -84,3 +84,27 @@ test('adding without a collection name leaves storage unchanged', async () => {
     'Enter a collection name and choose a template first.',
   );
 });
+
+test('a saved collection can be removed from the browser', async () => {
+  const dom = installDom({
+    storage: {
+      [COLLECTIONS_KEY]: JSON.stringify({
+        Pack: ['refund-request'],
+        Other: ['subject-access-request'],
+      }),
+    },
+  });
+  await loadApp('collections-remove');
+
+  const card = dom.query('#collections').replaced[0];
+  const remove = card.children[2];
+  assert.equal(remove.textContent, 'Remove collection');
+
+  remove.dispatch('click');
+
+  assert.deepEqual(JSON.parse(dom.storage.get(COLLECTIONS_KEY)), {
+    Other: ['subject-access-request'],
+  });
+  assert.match(dom.query('#status').textContent, /Removed collection "Pack"/);
+  assert.equal(dom.query('#collections').replaced.length, 1);
+});
