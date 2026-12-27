@@ -105,9 +105,9 @@ try {
   await send('Page.bringToFront',{},sessionId);
   await evaluate('document.querySelector(".nav-toggle").focus()');
   assert.equal(await evaluate('document.activeElement === document.querySelector(".nav-toggle")'), true, 'mobile nav focus');
-  await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13,text:'\\r',unmodifiedText:'\\r'},sessionId);
+  await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13,text:String.fromCharCode(13),unmodifiedText:String.fromCharCode(13)},sessionId);
   await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13},sessionId);
-  assert.equal(await evaluate('document.querySelector(".nav-toggle").getAttribute("aria-expanded")'),'true');
+  await waitFor(() => evaluate('document.querySelector(".nav-toggle").getAttribute("aria-expanded") === "true"'), 'keyboard navigation opens menu');
   const offlineDownload=await getDownload('#downloadTemplate');
   assert.equal(offlineDownload.content,await preview(),'offline download matches preview');
   assert.deepEqual(errors,[],'browser runtime exceptions');
