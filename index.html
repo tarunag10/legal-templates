@@ -95,7 +95,8 @@
         <select id="category" name="category"></select>
 
         <label for="search">Search templates</label>
-        <input id="search" name="search" placeholder="refund, ombudsman, rail, data">
+        <input id="search" name="search" type="search" autocomplete="off" aria-describedby="result-count" placeholder="refund, ombudsman, rail, data">
+        <p id="result-count" class="summary" aria-live="polite"></p>
 
         <label for="template">Template</label>
         <select id="template" name="template"></select>

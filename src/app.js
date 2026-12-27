@@ -9,6 +9,7 @@ import {
 } from './collections.js';
 import {
   currentGuidance,
+  templateCatalogue,
   getTemplate,
   renderTemplate,
   filterTemplates,
@@ -29,6 +30,7 @@ const templateSelect = document.querySelector('#template');
 const categorySelect = document.querySelector('#category');
 const searchInput = document.querySelector('#search');
 const templateSummary = document.querySelector('#template-summary');
+const resultCount = document.querySelector('#result-count');
 const status = document.querySelector('#status');
 const copyButton = document.querySelector('#copyTemplate');
 const downloadButton = document.querySelector('#downloadTemplate');
@@ -92,6 +94,7 @@ function populateTemplates(selectedId = templateSelect.value) {
   if (!templateSelect.value && templates[0]) {
     templateSelect.value = templates[0].id;
   }
+  resultCount.textContent = `${templates.length} of ${Object.keys(templateCatalogue).length} templates shown.`;
   renderCatalogue(templates, favourites);
   renderBundleOptions(templates, favourites);
 }
