@@ -279,9 +279,24 @@ export function getTemplate(id) {
   return template;
 }
 
+// Values the user cleared leave empty form fields behind; treat blank strings as
+// "not provided" so templates fall back to their neutral defaults instead of
+// rendering gaps such as "Dear ,".
+function cleanFacts(facts = {}) {
+  if (!facts || typeof facts !== 'object') return {};
+  const cleaned = {};
+  for (const [key, value] of Object.entries(facts)) {
+    if (value === null || value === undefined) continue;
+    const text = typeof value === 'string' ? value.trim() : String(value);
+    if (!text) continue;
+    cleaned[key] = text;
+  }
+  return cleaned;
+}
+
 export function renderTemplate(id, facts = {}) {
   const template = getTemplate(id);
-  return `${template.render(facts)}
+  return `${template.render(cleanFacts(facts))}
 
 ---
 Safety note: ${template.safety} ${sharedSafety}`;
@@ -300,6 +315,9 @@ export function filterTemplates({ category = 'All', query = '' } = {}) {
         template.category,
         template.summary,
         template.safety,
+        // Search the letter wording too, so queries like "section 75" or
+        // "delay repay" find templates whose body mentions the term.
+        renderTemplate(template.id, {}),
         ...(template.fields || [])
       ].join(' ').toLowerCase();
       return queryTerms.every((term) => haystack.includes(term));

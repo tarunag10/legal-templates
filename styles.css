@@ -788,6 +788,9 @@ button {
 
 /* ===== ../shared/claude/print.css ===== */
 /* shared/claude/print.css — clean print/PDF output for document views. */
+@page {
+  margin: 18mm;
+}
 @media print {
   .site-header,
   .site-footer,
@@ -795,7 +798,14 @@ button {
   .theme-toggle,
   .hero-actions,
   .actions,
-  .no-print {
+  .no-print,
+  .hero,
+  .gtm-strip,
+  .use-cases,
+  .skip-link,
+  #tool > form.panel,
+  #catalogue,
+  #contribute {
     display: none !important;
   }
   :root {
@@ -810,12 +820,23 @@ button {
     color: #000000;
     font-size: 12pt;
   }
+  #tool.grid {
+    display: block;
+    padding: 0;
+  }
   .card,
   .panel,
   .preview {
     border: 1px solid #999999;
     box-shadow: none;
     break-inside: avoid;
+  }
+  .preview {
+    border: 0;
+    padding: 0;
+  }
+  .preview a::after {
+    content: '';
   }
   a::after {
     content: ' (' attr(href) ')';

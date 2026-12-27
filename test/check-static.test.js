@@ -15,7 +15,7 @@ function write(root, file, contents) {
 }
 
 function page(ids = []) {
-  return `<main aria-label="Templates"><label for="x">X</label><div aria-live="polite"></div>${ids
+  return `<main aria-label="Templates"><label for="x">X</label><p>This is a template, not legal advice.</p><div aria-live="polite"></div>${ids
     .map((id) => `<div id="${id}"></div>`)
     .join('')}<script type="module" src="src/app.js"></script></main>`;
 }
@@ -63,6 +63,39 @@ test('check-static fails when the bundle still has a bare import', () => {
 
   assert.throws(
     () => execFileSync(process.execPath, [checkScript], { cwd: root, encoding: 'utf8', stdio: 'pipe' }),
-    (error) => error.status === 1 && /bare import statement/.test(String(error.stderr)),
+    (error) => error.status === 1 && /missing module/.test(String(error.stderr)),
+  );
+});
+
+test('check-static rejects inline scripts and event handlers blocked by the CSP', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'legal-templates-check-csp-'));
+  write(
+    root,
+    'index.html',
+    page(['output']).replace('</main>', `<button onclick="alert(1)">Go</button><script>alert(1)</script></main>`),
+  );
+  write(root, 'src/app.js', `document.querySelector('#output');\n`);
+
+  assert.throws(
+    () => execFileSync(process.execPath, [checkScript], { cwd: root, encoding: 'utf8', stdio: 'pipe' }),
+    (error) =>
+      error.status === 1 &&
+      /inline event handler/.test(String(error.stderr)) &&
+      /inline executable <script>/.test(String(error.stderr)),
+  );
+});
+
+test('check-static requires the "not legal advice" disclaimer to stay on the page', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'legal-templates-check-disclaimer-'));
+  write(
+    root,
+    'index.html',
+    page(['output']).replace('<p>This is a template, not legal advice.</p>', ''),
+  );
+  write(root, 'src/app.js', `document.querySelector('#output');\n`);
+
+  assert.throws(
+    () => execFileSync(process.execPath, [checkScript], { cwd: root, encoding: 'utf8', stdio: 'pipe' }),
+    (error) => error.status === 1 && /not legal advice/.test(String(error.stderr)),
   );
 });
