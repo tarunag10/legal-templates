@@ -31,8 +31,8 @@ try {
   const endpoint = await waitFor(() => /DevTools listening on (ws:\/\/\S+)/.exec(stderr)?.[1], 'Chromium startup');
   socket = new WebSocket(endpoint);
   await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });
-  let id = 0; const pending = new Map(); const errors = [];
-  socket.onmessage = ({ data }) => { const msg=JSON.parse(data); if (msg.id) { const p=pending.get(msg.id); pending.delete(msg.id); msg.error ? p.reject(Error(JSON.stringify(msg.error))) : p.resolve(msg.result); } else if (msg.method === 'Runtime.exceptionThrown') errors.push(msg.params.exceptionDetails.text); };
+  let id = 0; const pending = new Map(); const errors = []; const downloadBegins = []; const downloadProgress = new Map();
+  socket.onmessage = ({ data }) => { const msg=JSON.parse(data); if (msg.id) { const p=pending.get(msg.id); pending.delete(msg.id); msg.error ? p.reject(Error(JSON.stringify(msg.error))) : p.resolve(msg.result); } else if (msg.method === 'Runtime.exceptionThrown') errors.push(msg.params.exceptionDetails.text); else if (msg.method === 'Browser.downloadWillBegin') downloadBegins.push(msg.params); else if (msg.method === 'Browser.downloadProgress') downloadProgress.set(msg.params.guid,msg.params); };
   const send = (method, params={}, sessionId) => new Promise((resolve,reject) => { const n=++id; pending.set(n,{resolve,reject}); socket.send(JSON.stringify({id:n,method,params,...(sessionId ? {sessionId}: {})})); });
   const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
@@ -49,11 +49,20 @@ try {
   async function getDownload(selector) {
     // Chrome may overwrite identical suggested names. Isolate each download.
     const dir = await mkdtemp(path.join(downloads, 'download-'));
-    await send('Browser.setDownloadBehavior', { behavior:'allow', downloadPath:dir });
+    await send('Browser.setDownloadBehavior', { behavior:'allowAndName', downloadPath:dir, eventsEnabled:true });
+    const start = downloadBegins.length;
     await click(selector);
+    const event = await waitFor(() => downloadBegins.slice(start).find(e => e.url.startsWith('blob:'+url)), 'started ' + selector + ' blob download');
+    assert.match(event.guid,/^[a-f0-9-]+$/i);
     const extension = selector.includes('Markdown') ? '.md' : '.txt';
-    const file = await waitFor(async () => (await readdir(dir)).find(f => !f.startsWith('.') && f.endsWith(extension)), 'completed ' + selector + ' download');
-    return { name:file, content:await readFile(path.join(dir,file),'utf8') };
+    assert.ok(event.suggestedFilename.endsWith(extension), selector + ' filename extension');
+    await waitFor(() => {
+      const p = downloadProgress.get(event.guid);
+      if (p?.state === 'canceled') throw Error('Cancelled download: ' + selector);
+      return p?.state === 'completed';
+    }, 'completed ' + selector + ' download');
+    const file = await waitFor(async () => (await readdir(dir)).find(f => f === event.guid), 'download bytes for ' + selector);
+    return { name:event.suggestedFilename, content:await readFile(path.join(dir,file),'utf8') };
   }
   await input('#trader','Regression Shop'); await input('#item','unique blue kettle');
   await run(`document.querySelector('input[name="bundleTemplate"][value="refund-request"]').click()`);
