@@ -1,0 +1,52 @@
+{
+  "$comment": "Deterministic content invariants for the legal template catalogue. Every check runs offline against src/templates.js; no network or LLM calls.",
+  "disclaimer": "not legal advice",
+  "templates": {
+    "refund-request": {
+      "mustContain": ["Consumer Rights Act 2015", "Yours faithfully"],
+      "category": "Consumer"
+    },
+    "chargeback-bank-complaint": {
+      "mustContain": ["Section 75 of the Consumer Credit Act 1974", "Financial Ombudsman Service"],
+      "category": "Money"
+    },
+    "landlord-repair-notice": {
+      "mustContain": ["24 hours' written notice", "Yours faithfully"],
+      "category": "Housing"
+    },
+    "subject-access-request": {
+      "mustContain": ["subject access request", "one month"],
+      "category": "Data protection"
+    },
+    "university-adjustment-request": {
+      "mustContain": ["reasonable adjustments", "appeal route"],
+      "category": "Education"
+    },
+    "rail-delay-compensation": {
+      "mustContain": ["Delay Repay", "National Rail Conditions of Travel"],
+      "category": "Travel"
+    },
+    "airline-accessibility-complaint": {
+      "mustContain": ["assistance", "escalate the complaint"],
+      "category": "Travel"
+    },
+    "council-escalation": {
+      "mustContain": ["Local Government and Social Care Ombudsman", "complaint stage"],
+      "category": "Public services"
+    }
+  },
+  "guidance": {
+    "requireHttps": true,
+    "minCount": 4,
+    "requireKnownHosts": ["gov.uk", "ico.org.uk", "justice.gov.uk"]
+  },
+  "dateCases": [
+    { "input": "2026-06-01", "expected": "1 June 2026" },
+    { "input": "2024-02-29", "expected": "29 February 2024" },
+    { "input": "2026-02-30", "expected": "2026-02-30" },
+    { "input": "1 June 2026", "expected": "1 June 2026" },
+    { "input": "March 2026 to June 2026", "expected": "March 2026 to June 2026" }
+  ],
+  "forbiddenInOutput": ["undefined", "[object Object]", "${"],
+  "filenamePattern": "^[a-z0-9][a-z0-9-]*\\.(txt|md)$"
+}

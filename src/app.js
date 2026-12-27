@@ -341,11 +341,11 @@ downloadBundleTextButton.addEventListener('click', () => downloadBundle('text'))
 favouriteButton.addEventListener('click', toggleFavourite);
 selectFavouritesButton.addEventListener('click', selectFavouriteTemplates);
 showFavourites.addEventListener('change', () => {
-populateTemplates();
-update();
-renderCurrentGuidance();
+  populateTemplates();
+  update();
 });
 update();
+renderCurrentGuidance();
 
 initTheme('#theme-toggle');
 

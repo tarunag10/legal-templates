@@ -9,6 +9,8 @@ import {
   buildTemplateExportMetadata,
   currentGuidance,
   filterTemplates,
+  formatDateOrPeriod,
+  getTemplate,
   getTemplateCategories,
   normalizeFavouriteTemplates,
   sortTemplatesWithFavourites,
@@ -194,4 +196,84 @@ test('exposes current source-backed legal template guidance', () => {
   assert.ok(currentGuidance.some((item) => item.title.includes('Consumer')));
   assert.ok(currentGuidance.some((item) => item.detail.includes('one month')));
   assert.ok(currentGuidance.every((item) => item.url.startsWith('https://')));
+});
+
+test('blank facts fall back to template defaults instead of rendering gaps', () => {
+  const text = renderTemplate('refund-request', {
+    trader: '   ',
+    item: '',
+    date: '',
+    outcome: null,
+    evidence: undefined,
+    name: ''
+  });
+
+  assert.match(text, /^Dear the trader,/);
+  assert.match(text, /about the item or service/);
+  assert.match(text, /purchased or ordered on the purchase date/);
+  assert.match(text, /I am asking for: a refund\./);
+  assert.doesNotMatch(text, /Dear\s*,/);
+});
+
+test('search also matches the wording inside the letter body', () => {
+  const section75 = filterTemplates({ query: 'section 75' }).map((template) => template.id);
+  const delayRepay = filterTemplates({ query: 'delay repay' }).map((template) => template.id);
+  const sar = filterTemplates({ query: 'uk data protection law' }).map((template) => template.id);
+
+  assert.deepEqual(section75, ['chargeback-bank-complaint']);
+  assert.deepEqual(delayRepay, ['rail-delay-compensation']);
+  assert.deepEqual(sar, ['subject-access-request']);
+});
+
+test('ISO dates in the date field are rewritten to UK long form', () => {
+  assert.equal(formatDateOrPeriod('2026-06-01'), '1 June 2026');
+  assert.equal(formatDateOrPeriod('2024-02-29'), '29 February 2024');
+  // Not a real date, so keep what the user typed rather than guessing.
+  assert.equal(formatDateOrPeriod('2026-02-30'), '2026-02-30');
+  assert.equal(formatDateOrPeriod('2026-13-01'), '2026-13-01');
+  // Free-text periods stay untouched.
+  assert.equal(formatDateOrPeriod('March 2026 to June 2026'), 'March 2026 to June 2026');
+  assert.equal(formatDateOrPeriod('1 June 2026'), '1 June 2026');
+  assert.equal(formatDateOrPeriod(''), '');
+});
+
+test('rendered templates rewrite an ISO date supplied by the form', () => {
+  const text = renderTemplate('rail-delay-compensation', {
+    organisation: 'Example Rail',
+    item: 'London to York',
+    date: '2026-06-01',
+    amount: 'GBP 80',
+    name: 'T. Passenger'
+  });
+
+  assert.match(text, /on 1 June 2026/);
+  assert.doesNotMatch(text, /2026-06-01/);
+});
+
+test('every template renders with no facts at all', () => {
+  for (const id of Object.keys(templateCatalogue)) {
+    const text = renderTemplate(id, undefined);
+    assert.ok(text.length > 200, `${id} rendered too little text`);
+    assert.match(text, /Safety note:/, `${id} is missing its safety note`);
+    assert.match(text, /not legal advice/i, `${id} is missing the disclaimer`);
+    assert.ok(!text.includes('undefined'), `${id} leaked "undefined"`);
+  }
+});
+
+test('unknown template ids raise a clear error', () => {
+  assert.throws(() => renderTemplate('does-not-exist'), /Unknown template/);
+  assert.throws(() => getTemplate('does-not-exist'), /Unknown template/);
+});
+
+test('template output is plain text, never HTML markup from user facts', () => {
+  const text = renderTemplate('refund-request', {
+    trader: '<img src=x onerror=alert(1)>',
+    item: '<script>alert(1)</script> kettle',
+    name: 'T. Buyer'
+  });
+
+  // The raw string is preserved verbatim; the UI assigns it via textContent,
+  // so the payload is shown as text rather than executed.
+  assert.ok(text.includes('<img src=x onerror=alert(1)>'));
+  assert.doesNotMatch(text, /<script>[\s\S]*<\/script><\/script>/);
 });

@@ -3,9 +3,15 @@
   "version": "0.1.0",
   "private": false,
   "type": "module",
+  "description": "Open Access UK: browser-only legal and civic letter templates.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "test": "node --test",
-    "build": "node scripts/build-static.mjs && node scripts/check-static.mjs"
-  },
-  "license": "MIT"
+    "build": "node scripts/build-static.mjs && node scripts/check-static.mjs",
+    "eval": "node evals/run-content-invariants.mjs",
+    "check": "npm test && npm run build && npm run eval"
+  }
 }

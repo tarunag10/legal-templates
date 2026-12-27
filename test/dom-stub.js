@@ -42,6 +42,12 @@ export function makeElement(tag = 'div') {
     querySelectorAll() {
       return [];
     },
+    select() {
+      element.selected = true;
+    },
+    remove() {
+      element.removed = true;
+    },
     click() {
       element.clicked = true;
     },
@@ -49,9 +55,10 @@ export function makeElement(tag = 'div') {
   return element;
 }
 
-export function installDom({ prefersDark = false, storage = {}, formValues = {} } = {}) {
+export function installDom({ prefersDark = false, storage = {}, formValues = {}, clipboard = null, storageFails = false } = {}) {
   const elements = new Map();
   const store = new Map(Object.entries(storage));
+  const copied = [];
 
   const query = (selector) => {
     if (!elements.has(selector)) elements.set(selector, makeElement('div'));
@@ -63,17 +70,34 @@ export function installDom({ prefersDark = false, storage = {}, formValues = {} 
   query('#showFavourites').checked = false;
 
   const documentElement = makeElement('html');
+  const body = makeElement('body');
+  body.append = (...nodes) => {
+    body.children.push(...nodes);
+    body.appended = [...(body.appended ?? []), ...nodes];
+  };
+
+  let fallbackCopyWorks = true;
 
   globalThis.document = {
     documentElement,
+    body,
     querySelector: query,
     createElement: (tag) => makeElement(tag),
     createTextNode: (text) => ({ text }),
+    execCommand: (command) => {
+      if (command !== 'copy') return false;
+      const area = body.appended?.at(-1);
+      if (area) copied.push(area.value);
+      return fallbackCopyWorks;
+    },
   };
 
   const localStorage = {
     getItem: (key) => (store.has(key) ? store.get(key) : null),
-    setItem: (key, value) => store.set(key, String(value)),
+    setItem: (key, value) => {
+      if (storageFails) throw new Error('QuotaExceededError');
+      store.set(key, String(value));
+    },
     removeItem: (key) => store.delete(key),
   };
 
@@ -83,13 +107,37 @@ export function installDom({ prefersDark = false, storage = {}, formValues = {} 
     matchMedia: () => ({ matches: prefersDark }),
     print() {},
   };
+  const clipboardImpl = clipboard
+    ? {
+        writeText: async (text) => {
+          if (clipboard === 'reject') throw new Error('NotAllowedError');
+          copied.push(text);
+        },
+      }
+    : undefined;
+  // Node exposes a read-only global `navigator`; redefine it for the stub.
+  Object.defineProperty(globalThis, 'navigator', {
+    value: clipboardImpl ? { clipboard: clipboardImpl } : {},
+    configurable: true,
+    writable: true,
+  });
   globalThis.FormData = class {
     entries() {
       return Object.entries(formValues);
     }
   };
 
-  return { elements, query, storage: store, documentElement };
+  return {
+    elements,
+    query,
+    storage: store,
+    documentElement,
+    body,
+    copied,
+    setFallbackCopyWorks: (value) => {
+      fallbackCopyWorks = value;
+    },
+  };
 }
 
 /** Import the bundle fresh, so its top-level code runs again against the current stubs. */

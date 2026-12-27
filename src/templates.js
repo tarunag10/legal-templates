@@ -291,7 +291,33 @@ function cleanFacts(facts = {}) {
     if (!text) continue;
     cleaned[key] = text;
   }
+  if (cleaned.date) cleaned.date = formatDateOrPeriod(cleaned.date);
   return cleaned;
+}
+
+const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
+];
+
+// The "Date or period" field is free text (a single date, a range, or a month),
+// but people often type an ISO date. Convert a valid `YYYY-MM-DD` into the
+// long-form UK style used throughout the letters; anything else is left as typed.
+export function formatDateOrPeriod(value) {
+  const text = String(value ?? '').trim();
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+  if (!match) return text;
+  const [, year, month, day] = match.map(Number);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return text;
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  ) {
+    return text; // e.g. 2026-02-30 is not a real date, so do not silently rewrite it
+  }
+  return `${day} ${MONTHS[month - 1]} ${year}`;
 }
 
 export function renderTemplate(id, facts = {}) {
