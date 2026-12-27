@@ -22,7 +22,7 @@ const server = createServer(async (req, res) => {
 });
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const url = `http://127.0.0.1:${server.address().port}/`;
-const proc = spawn(process.env.CHROME || 'chromium', ['--headless', '--no-sandbox', '--disable-gpu', '--remote-debugging-port=0', `--user-data-dir=${temp}/profile`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+const proc = spawn(process.env.CHROME || 'chromium', ['--headless', '--no-sandbox', '--disable-gpu', '--disable-background-networking', '--disable-component-update', '--remote-debugging-port=0', `--user-data-dir=${temp}/profile`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
 let stderr = ''; proc.stderr.on('data', chunk => stderr += chunk);
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function waitFor(fn, description) { for (let i=0;i<150;i++) { const value = await fn(); if (value) return value; if (proc.exitCode !== null) throw Error(`Chromium exited: ${stderr}`); await sleep(100); } throw Error(`Timed out: ${description}\n${stderr}`); }
@@ -48,7 +48,8 @@ try {
   const preview = () => evaluate('document.querySelector("#output").textContent');
   async function getDownload(selector) {
     const before = new Set(await readdir(downloads)); await click(selector);
-    const file = await waitFor(async () => (await readdir(downloads)).find(f => !before.has(f) && !f.endsWith('.crdownload')), 'download');
+    const extension = selector.includes('Markdown') ? '.md' : '.txt';
+    const file = await waitFor(async () => (await readdir(downloads)).find(f => !before.has(f) && !f.startsWith('.') && f.endsWith(extension)), 'completed ' + extension + ' download');
     return { name:file, content:await readFile(path.join(downloads,file),'utf8') };
   }
   await input('#trader','Regression Shop'); await input('#item','unique blue kettle');
