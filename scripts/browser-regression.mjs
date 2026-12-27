@@ -91,8 +91,13 @@ try {
   await send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0},sessionId);
   await input('#search',''); await input('#template','refund-request'); await input('#trader','Updated Trader'); assert.match(await preview(),/Updated Trader/);
   await send('Emulation.setDeviceMetricsOverride',{width:375,height:812,deviceScaleFactor:1,mobile:true},sessionId);
+  await waitFor(() => evaluate('innerWidth === 375 && document.querySelector(".nav-toggle").getClientRects().length > 0'), 'mobile layout');
   assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'),true,'mobile horizontal overflow');
-  await evaluate('document.querySelector(".nav-toggle").focus()'); await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13},sessionId); await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13},sessionId);
+  await send('Page.bringToFront',{},sessionId);
+  await evaluate('document.querySelector(".nav-toggle").focus()');
+  assert.equal(await evaluate('document.activeElement === document.querySelector(".nav-toggle")'), true, 'mobile nav focus');
+  await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13,text:'\\r',unmodifiedText:'\\r'},sessionId);
+  await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13},sessionId);
   assert.equal(await evaluate('document.querySelector(".nav-toggle").getAttribute("aria-expanded")'),'true');
   const offlineDownload=await getDownload('#downloadTemplate');
   assert.equal(offlineDownload.content,await preview(),'offline download matches preview');
